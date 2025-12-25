@@ -1,46 +1,71 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 
 interface AudioVisualizerProps {
   isRecording: boolean;
   className?: string;
+  frequencyData?: Uint8Array | null;
 }
 
-export function AudioVisualizer({ isRecording, className }: AudioVisualizerProps) {
-  // Generate random heights for the bars
+export function AudioVisualizer({ isRecording, className, frequencyData }: AudioVisualizerProps) {
   const bars = Array.from({ length: 32 }, (_, i) => i);
+  const [barHeights, setBarHeights] = useState<number[]>(new Array(32).fill(10));
+
+  useEffect(() => {
+    if (!isRecording || !frequencyData) {
+      setBarHeights(new Array(32).fill(10));
+      return;
+    }
+
+    const updateBars = () => {
+      // Sample frequency data evenly across the spectrum
+      const samplesPerBar = Math.floor(frequencyData.length / 32);
+      const heights = bars.map((_, i) => {
+        const startIdx = i * samplesPerBar;
+        const endIdx = startIdx + samplesPerBar;
+        let sum = 0;
+        for (let j = startIdx; j < endIdx && j < frequencyData.length; j++) {
+          sum += frequencyData[j];
+        }
+        const avg = sum / samplesPerBar;
+        // Map 0-255 to 10-100 (percentage)
+        return 10 + (avg / 255) * 90;
+      });
+      setBarHeights(heights);
+    };
+
+    const interval = setInterval(updateBars, 50);
+    return () => clearInterval(interval);
+  }, [isRecording, frequencyData]);
 
   return (
     <div className={`flex items-end justify-center gap-[2px] h-32 w-full ${className}`}>
       {bars.map((i) => (
-        <VisualizerBar key={i} index={i} isRecording={isRecording} />
+        <VisualizerBar 
+          key={i} 
+          index={i} 
+          isRecording={isRecording} 
+          height={barHeights[i]} 
+        />
       ))}
     </div>
   );
 }
 
-function VisualizerBar({ index, isRecording }: { index: number; isRecording: boolean }) {
+function VisualizerBar({ index, isRecording, height }: { index: number; isRecording: boolean; height: number }) {
   return (
     <motion.div
-      className="w-1.5 rounded-full bg-primary/80"
-      initial={{ height: "10%" }}
-      animate={{
-        height: isRecording 
-          ? [
-              `${10 + Math.random() * 20}%`, 
-              `${30 + Math.random() * 70}%`, 
-              `${10 + Math.random() * 20}%`
-            ] 
-          : "10%",
-        opacity: isRecording ? 1 : 0.3,
+      className="w-1.5 rounded-full"
+      style={{
         backgroundColor: isRecording ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"
       }}
+      animate={{
+        height: `${height}%`,
+        opacity: isRecording ? 1 : 0.3,
+      }}
       transition={{
-        duration: 0.4,
-        repeat: isRecording ? Infinity : 0,
-        repeatType: "reverse",
-        delay: index * 0.02,
-        ease: "easeInOut"
+        duration: 0.1,
+        ease: "easeOut"
       }}
     />
   );

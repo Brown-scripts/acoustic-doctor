@@ -1,16 +1,25 @@
-import { useState, useEffect } from "react";
+
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { AudioVisualizer } from "@/components/audio-visualizer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mic, Square, Loader2 } from "lucide-react";
+import { AudioProcessor } from "@/lib/audioProcessor";
+import { SpectrogramGenerator } from "@/lib/spectrogramGenerator";
 
 export default function Home() {
   const [isRecording, setIsRecording] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [_, setLocation] = useLocation();
   const [timer, setTimer] = useState(0);
+  const [frequencyData, setFrequencyData] = useState<Uint8Array | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  
+  const audioProcessorRef = useRef<AudioProcessor | null>(null);
+  const spectrogramRef = useRef<SpectrogramGenerator | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -22,19 +31,78 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [isRecording]);
 
-  const handleToggleRecord = () => {
+  useEffect(() => {
+    // Update frequency data for visualization
+    if (isRecording && audioProcessorRef.current) {
+      const updateFrequencyData = () => {
+        const data = audioProcessorRef.current?.getFrequencyData();
+        if (data) {
+          setFrequencyData(new Uint8Array(data));
+          
+          // Add to spectrogram
+          if (spectrogramRef.current && audioProcessorRef.current) {
+            spectrogramRef.current.addFrequencyData(
+              data, 
+              audioProcessorRef.current.getSampleRate()
+            );
+          }
+        }
+        animationFrameRef.current = requestAnimationFrame(updateFrequencyData);
+      };
+      updateFrequencyData();
+    }
+
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, [isRecording]);
+
+  const handleToggleRecord = async () => {
     if (isRecording) {
       // Stop recording and start analyzing
       setIsRecording(false);
       setAnalyzing(true);
-      // Simulate analysis delay
+      
+      // Generate spectrogram
+      if (spectrogramRef.current && audioProcessorRef.current) {
+        const spectrogramData = spectrogramRef.current.generate(
+          audioProcessorRef.current.getSampleRate()
+        );
+        
+        // Store in sessionStorage for analysis page
+        sessionStorage.setItem('spectrogramData', JSON.stringify({
+          width: spectrogramData.imageData.width,
+          height: spectrogramData.imageData.height,
+          data: Array.from(spectrogramData.imageData.data),
+          peakFrequencies: spectrogramData.peakFrequencies,
+          maxFrequency: spectrogramData.maxFrequency,
+          timeSlices: spectrogramData.timeSlices
+        }));
+      }
+      
+      // Clean up audio
+      await audioProcessorRef.current?.stop();
+      
+      // Navigate to analysis
       setTimeout(() => {
         setLocation("/analysis");
-      }, 2000);
+      }, 1000);
     } else {
       // Start recording
-      setIsRecording(true);
-      setTimer(0);
+      try {
+        setError(null);
+        audioProcessorRef.current = new AudioProcessor();
+        spectrogramRef.current = new SpectrogramGenerator(800, 400);
+        
+        await audioProcessorRef.current.initialize();
+        setIsRecording(true);
+        setTimer(0);
+      } catch (err) {
+        console.error('Failed to start recording:', err);
+        setError('Microphone access denied. Please allow microphone permissions.');
+      }
     }
   };
 
@@ -105,6 +173,12 @@ export default function Home() {
       </div>
 
       <div className="w-full max-w-sm space-y-4">
+        {error && (
+          <Card className="glass-panel p-4 border-l-4 border-l-red-500 bg-red-950/40">
+            <p className="text-sm text-red-400">{error}</p>
+          </Card>
+        )}
+        
         <Card className="glass-panel p-4 border-l-4 border-l-primary/50 bg-black/40">
           <div className="flex justify-between items-center mb-2">
             <span className="text-xs font-tech text-muted-foreground uppercase">Live Signal</span>
@@ -112,7 +186,7 @@ export default function Home() {
               {isRecording ? "Capturing..." : "Standby"}
             </span>
           </div>
-          <AudioVisualizer isRecording={isRecording} className="h-16" />
+          <AudioVisualizer isRecording={isRecording} className="h-16" frequencyData={frequencyData} />
         </Card>
         
         {analyzing && (

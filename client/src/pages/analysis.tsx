@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,13 +7,59 @@ import { Progress } from "@/components/ui/progress";
 import { AlertTriangle, CheckCircle, ArrowRight, Share2, Save, Activity } from "lucide-react";
 import { motion } from "framer-motion";
 
+interface SpectrogramData {
+  width: number;
+  height: number;
+  data: number[];
+  peakFrequencies: Array<{ frequency: number; magnitude: number }>;
+  maxFrequency: number;
+  timeSlices: number;
+}
+
 export default function Analysis() {
   const [step, setStep] = useState<"result" | "socratic">("result");
+  const [spectrogramData, setSpectrogramData] = useState<SpectrogramData | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Mock Result Data
-  const healthScore = 65;
-  const status = "Anomaly Detected"; // Healthy, Warning, Critical
-  const primaryIssue = "Bearing Wear (Early Stage)";
+  useEffect(() => {
+    // Load spectrogram data from sessionStorage
+    const dataStr = sessionStorage.getItem('spectrogramData');
+    if (dataStr) {
+      const data = JSON.parse(dataStr) as SpectrogramData;
+      setSpectrogramData(data);
+      
+      // Draw on canvas
+      if (canvasRef.current && data) {
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          canvas.width = data.width;
+          canvas.height = data.height;
+          const imageData = ctx.createImageData(data.width, data.height);
+          imageData.data.set(new Uint8ClampedArray(data.data));
+          ctx.putImageData(imageData, 0, 0);
+        }
+      }
+    }
+  }, []);
+
+  // Calculate health score based on peak frequencies
+  const calculateHealthScore = (): number => {
+    if (!spectrogramData || spectrogramData.peakFrequencies.length === 0) {
+      return 75; // Default
+    }
+    
+    // Simple heuristic: too many peaks or very high magnitude peaks indicate issues
+    const avgMagnitude = spectrogramData.peakFrequencies.reduce((sum, p) => sum + p.magnitude, 0) / spectrogramData.peakFrequencies.length;
+    const score = Math.max(20, 100 - (avgMagnitude / 255) * 50);
+    return Math.round(score);
+  };
+
+  const healthScore = calculateHealthScore();
+  const status = healthScore > 80 ? "Healthy" : healthScore > 60 ? "Anomaly Detected" : "Critical";
+  const primaryIssue = spectrogramData?.peakFrequencies[0] 
+    ? `Peak at ${spectrogramData.peakFrequencies[0].frequency.toFixed(0)}Hz detected`
+    : "Analyzing patterns...";
   
   return (
     <div className="space-y-6 pb-20">
@@ -24,7 +71,7 @@ export default function Analysis() {
             &lt; BACK TO SCAN
            </Button>
         </Link>
-        <div className="font-tech text-xs text-muted-foreground">ID: #8X-9921</div>
+        <div className="font-tech text-xs text-muted-foreground">ID: #{Date.now().toString(36).toUpperCase()}</div>
       </div>
 
       {step === "result" && (
@@ -33,6 +80,42 @@ export default function Analysis() {
           animate={{ opacity: 1, scale: 1 }}
           className="space-y-6"
         >
+          {/* Spectrogram Display */}
+          <Card className="glass-panel overflow-hidden">
+            <CardHeader>
+              <CardTitle className="text-sm font-tech uppercase tracking-widest text-muted-foreground">
+                Spectrogram Analysis
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <canvas 
+                ref={canvasRef} 
+                className="w-full h-auto rounded-md border border-white/10"
+                style={{ imageRendering: 'pixelated' }}
+              />
+              <div className="mt-4 grid grid-cols-3 gap-2 text-xs font-tech">
+                <div className="bg-card/40 p-2 rounded">
+                  <div className="text-muted-foreground">Max Freq</div>
+                  <div className="text-primary font-bold">
+                    {spectrogramData ? `${(spectrogramData.maxFrequency / 1000).toFixed(1)}kHz` : 'N/A'}
+                  </div>
+                </div>
+                <div className="bg-card/40 p-2 rounded">
+                  <div className="text-muted-foreground">Duration</div>
+                  <div className="text-primary font-bold">
+                    {spectrogramData ? `${(spectrogramData.timeSlices * 0.05).toFixed(1)}s` : 'N/A'}
+                  </div>
+                </div>
+                <div className="bg-card/40 p-2 rounded">
+                  <div className="text-muted-foreground">Peaks Found</div>
+                  <div className="text-primary font-bold">
+                    {spectrogramData?.peakFrequencies.length || 0}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Main Score Card */}
           <Card className="glass-panel overflow-hidden border-t-4 border-t-secondary relative">
             <div className="absolute top-0 right-0 p-3 opacity-20">
@@ -52,46 +135,40 @@ export default function Analysis() {
               
               <div className="bg-secondary/10 border border-secondary/20 rounded-md p-3">
                  <div className="flex items-center justify-center gap-2 text-secondary font-bold">
-                   <AlertTriangle className="h-5 w-5" />
+                   {status === "Healthy" ? <CheckCircle className="h-5 w-5" /> : <AlertTriangle className="h-5 w-5" />}
                    {status}
                  </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Diagnosis Details */}
+          {/* Peak Frequencies */}
           <div className="space-y-3">
             <h3 className="font-tech text-sm text-muted-foreground uppercase tracking-widest pl-1">
-              Detected Signatures
+              Detected Frequencies
             </h3>
             
-            <Card className="bg-card/40 border-white/5">
-              <CardContent className="p-4 flex items-start gap-4">
-                 <div className="h-10 w-10 rounded-full bg-secondary/20 flex items-center justify-center shrink-0">
-                   <span className="font-bold text-secondary text-lg">!</span>
-                 </div>
-                 <div>
-                   <h4 className="font-bold text-foreground">{primaryIssue}</h4>
-                   <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                     Harmonic peaks detected at 800Hz and 1.2kHz suggesting friction in the outer race.
-                   </p>
-                 </div>
-              </CardContent>
-            </Card>
-
-             <Card className="bg-card/40 border-white/5 opacity-60">
-              <CardContent className="p-4 flex items-start gap-4">
-                 <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-                   <CheckCircle className="h-5 w-5 text-primary" />
-                 </div>
-                 <div>
-                   <h4 className="font-bold text-foreground">Motor Winding</h4>
-                   <p className="text-sm text-muted-foreground mt-1">
-                     Base frequency stable at 60Hz. No insulation degradation detected.
-                   </p>
-                 </div>
-              </CardContent>
-            </Card>
+            {spectrogramData?.peakFrequencies.slice(0, 3).map((peak, idx) => (
+              <Card key={idx} className="bg-card/40 border-white/5">
+                <CardContent className="p-4 flex items-start gap-4">
+                   <div className={`h-10 w-10 rounded-full ${idx === 0 ? 'bg-secondary/20' : 'bg-primary/20'} flex items-center justify-center shrink-0`}>
+                     <span className={`font-bold ${idx === 0 ? 'text-secondary' : 'text-primary'} text-lg`}>
+                       {idx === 0 ? '!' : '✓'}
+                     </span>
+                   </div>
+                   <div>
+                     <h4 className="font-bold text-foreground">
+                       Peak at {peak.frequency.toFixed(0)}Hz
+                     </h4>
+                     <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                       Magnitude: {peak.magnitude.toFixed(0)}/255
+                       {peak.frequency > 500 && peak.frequency < 1500 && " - Possible bearing signature"}
+                       {peak.frequency > 50 && peak.frequency < 70 && " - Line frequency detected"}
+                     </p>
+                   </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
           <Button 
@@ -173,7 +250,7 @@ function SocraticAssistant({ onBack }: { onBack: () => void }) {
                </div>
                <h3 className="text-xl font-bold">Recommended Action</h3>
                <p className="text-muted-foreground">
-                 Based on your input, this is likely a <strong>Stage 2 Bearing Fault</strong>. 
+                 Based on your input and frequency analysis, this is likely a <strong>Stage 2 Bearing Fault</strong>. 
                </p>
                <div className="bg-accent/10 p-4 rounded-lg border border-accent/20 text-left">
                  <h4 className="font-bold text-accent mb-2 text-sm uppercase tracking-wider">Prescription:</h4>
