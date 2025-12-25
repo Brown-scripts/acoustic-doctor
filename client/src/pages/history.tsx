@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, CheckCircle, Search, Download, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle, Search, Download, Trash2, Activity } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { StorageManager, ScanRecord } from "@/lib/storageManager";
 import { useToast } from "@/hooks/use-toast";

@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Activity, Mic, History, Menu, Settings, ClipboardList, Wand2 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { CreditMeter } from "@/components/credit-meter";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -22,7 +23,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex items-center gap-2">
-           <Sheet>
+          <CreditMeter projectId="default" />
+          <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary hover:bg-transparent">
                 <Menu className="h-5 w-5" />
@@ -50,9 +52,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <Wand2 className="h-4 w-4" /> Social Studio
                   </Button>
                 </Link>
-                 <Button variant="ghost" className="w-full justify-start gap-2 font-tech" disabled>
-                    <Settings className="h-4 w-4" /> Calibration
+                <Link href="/admin">
+                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
+                    <Settings className="h-4 w-4" /> Admin Dashboard
                   </Button>
+                </Link>
               </div>
             </SheetContent>
           </Sheet>

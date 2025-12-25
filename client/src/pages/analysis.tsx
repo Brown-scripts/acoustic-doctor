@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertTriangle, CheckCircle, ArrowRight, Save, Activity, Download, AlertCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, ArrowRight, Save, Download, AlertCircle, Activity } from "lucide-react";
 import { motion } from "framer-motion";
 import { DiagnosticEngine, DiagnosticResult, MachinePreset } from "@/lib/diagnosticEngine";
 import { StorageManager } from "@/lib/storageManager";

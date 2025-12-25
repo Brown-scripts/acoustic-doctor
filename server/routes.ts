@@ -128,6 +128,29 @@ export async function registerRoutes(
     }
   });
 
+  // Admin stats endpoint
+  app.get("/api/admin/stats", async (req, res) => {
+    try {
+      const { projects, users, analyses, apiUsage } = await import("../shared/schema");
+      const { count, sum } = await import("drizzle-orm");
+      
+      const [projectCount] = await db.select({ count: count() }).from(projects);
+      const [userCount] = await db.select({ count: count() }).from(users);
+      const [analysisCount] = await db.select({ count: count() }).from(analyses);
+      const [creditSum] = await db.select({ total: sum(apiUsage.creditsConsumed) }).from(apiUsage);
+      
+      res.json({
+        totalProjects: projectCount?.count || 0,
+        totalUsers: userCount?.count || 0,
+        totalAnalyses: analysisCount?.count || 0,
+        creditsUsed: creditSum?.total || 0
+      });
+    } catch (error) {
+      console.error("Admin stats error:", error);
+      res.status(500).json({ error: "Failed to get stats" });
+    }
+  });
+
   // use storage to perform CRUD operations on the storage interface
   // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
 
