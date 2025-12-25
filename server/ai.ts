@@ -22,7 +22,8 @@ interface DiagnosticResult {
 export async function analyzeSpectrogram(
   spectrogramImageBase64: string,
   peakFrequencies: Array<{ frequency: number; magnitude: number }>,
-  machineType?: string
+  machineType?: string,
+  handoverContext?: string
 ): Promise<DiagnosticResult> {
   // Check knowledge base for similar cases
   const similarCases = knowledgeBase.findSimilarCases(peakFrequencies, machineType);
@@ -32,7 +33,11 @@ export async function analyzeSpectrogram(
       ).join('\n')}`
     : '';
 
-  const systemPrompt = `You are an expert Mechanical Forensic Engineer specializing in Acoustic Emission (AE) analysis.${kbContext}
+  const handoverContextText = handoverContext 
+    ? `\n\nShift Handover Context:\n${handoverContext}\nThis scan was triggered based on verbal shift notes mentioning acoustic concerns.`
+    : '';
+
+  const systemPrompt = `You are an expert Mechanical Forensic Engineer specializing in Acoustic Emission (AE) analysis.${kbContext}${handoverContextText}
 
 Step 1: Frequency Identification
 - Identify the 'Base Frequency' (healthy motor hum)

@@ -14,8 +14,13 @@ export async function registerRoutes(
   // AI Analysis endpoint
   app.post("/api/analyze", async (req, res) => {
     try {
-      const { spectrogramImage, peakFrequencies, machineType } = req.body;
-      const result = await analyzeSpectrogram(spectrogramImage, peakFrequencies, machineType);
+      const { spectrogramImage, peakFrequencies, machineType, handoverContext } = req.body;
+      const result = await analyzeSpectrogram(
+        spectrogramImage, 
+        peakFrequencies, 
+        machineType,
+        handoverContext
+      );
       res.json(result);
     } catch (error) {
       console.error("Analysis error:", error);

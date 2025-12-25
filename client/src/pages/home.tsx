@@ -1,6 +1,6 @@
-
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { Badge } from "@/components/ui/badge";
 import { AudioVisualizer } from "@/components/audio-visualizer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,10 +21,20 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<string>('generic');
   const [machineName, setMachineName] = useState<string>('');
-  
+  const [handoverContext, setHandoverContext] = useState<any>(null); // For handover context
+
   const audioProcessorRef = useRef<AudioProcessor | null>(null);
   const spectrogramRef = useRef<SpectrogramGenerator | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+
+  // Get handover context from sessionStorage if available
+  useEffect(() => {
+    const context = sessionStorage.getItem('handoverContext');
+    if (context) {
+      setHandoverContext(JSON.parse(context));
+    }
+  }, []);
+
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -43,11 +53,11 @@ export default function Home() {
         const data = audioProcessorRef.current?.getFrequencyData();
         if (data) {
           setFrequencyData(new Uint8Array(data));
-          
+
           // Add to spectrogram
           if (spectrogramRef.current && audioProcessorRef.current) {
             spectrogramRef.current.addFrequencyData(
-              data, 
+              data,
               audioProcessorRef.current.getSampleRate()
             );
           }
@@ -69,13 +79,13 @@ export default function Home() {
       // Stop recording and start analyzing
       setIsRecording(false);
       setAnalyzing(true);
-      
+
       // Generate spectrogram
       if (spectrogramRef.current && audioProcessorRef.current) {
         const spectrogramData = spectrogramRef.current.generate(
           audioProcessorRef.current.getSampleRate()
         );
-        
+
         // Store in sessionStorage for analysis page
         const preset = MACHINE_PRESETS.find(p => p.id === selectedPreset);
         sessionStorage.setItem('spectrogramData', JSON.stringify({
@@ -88,11 +98,19 @@ export default function Home() {
         }));
         sessionStorage.setItem('machinePreset', JSON.stringify(preset));
         sessionStorage.setItem('machineName', machineName || preset?.name || 'Unknown Machine');
+
+        // Also store handover context for the analysis page
+        if (handoverContext) {
+          sessionStorage.setItem('handoverContext', JSON.stringify({
+            ...handoverContext,
+            spectrogramGenerated: true // Flag to indicate spectrogram was generated from handover
+          }));
+        }
       }
-      
+
       // Clean up audio
       await audioProcessorRef.current?.stop();
-      
+
       // Navigate to analysis
       setTimeout(() => {
         setLocation("/analysis");
@@ -103,7 +121,7 @@ export default function Home() {
         setError(null);
         audioProcessorRef.current = new AudioProcessor();
         spectrogramRef.current = new SpectrogramGenerator(800, 400);
-        
+
         await audioProcessorRef.current.initialize();
         setIsRecording(true);
         setTimer(0);
@@ -116,7 +134,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-full justify-center items-center gap-8 py-8">
-      
+
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold tracking-tighter">
           Acoustic<span className="text-primary">Doctor</span>
@@ -124,6 +142,17 @@ export default function Home() {
         <p className="text-muted-foreground text-sm font-tech uppercase tracking-widest">
           Listening for Anomalies
         </p>
+        {handoverContext && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-2"
+          >
+            <Badge variant="secondary" className="bg-accent/20 text-accent border-accent/50">
+              🔗 Handover: {handoverContext.machineId}
+            </Badge>
+          </motion.div>
+        )}
       </div>
 
       <div className="relative w-full max-w-xs aspect-square flex items-center justify-center">
@@ -154,8 +183,8 @@ export default function Home() {
           onClick={handleToggleRecord}
           disabled={analyzing}
           className={`relative z-10 w-48 h-48 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-300 group
-            ${isRecording 
-              ? 'border-primary bg-primary/10 shadow-[0_0_50px_-10px_hsl(var(--primary))]' 
+            ${isRecording
+              ? 'border-primary bg-primary/10 shadow-[0_0_50px_-10px_hsl(var(--primary))]'
               : 'border-muted bg-card hover:border-primary/50'
             }
           `}
@@ -209,13 +238,13 @@ export default function Home() {
             </div>
           </Card>
         )}
-        
+
         {error && (
           <Card className="glass-panel p-4 border-l-4 border-l-red-500 bg-red-950/40">
             <p className="text-sm text-red-400">{error}</p>
           </Card>
         )}
-        
+
         <Card className="glass-panel p-4 border-l-4 border-l-primary/50 bg-black/40">
           <div className="flex justify-between items-center mb-2">
             <span className="text-xs font-tech text-muted-foreground uppercase">Live Signal</span>
@@ -225,9 +254,9 @@ export default function Home() {
           </div>
           <AudioVisualizer isRecording={isRecording} className="h-16" frequencyData={frequencyData} />
         </Card>
-        
+
         {analyzing && (
-           <motion.div 
+           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center"
