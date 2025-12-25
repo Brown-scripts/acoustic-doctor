@@ -1,5 +1,6 @@
 
 import Anthropic from "@anthropic-ai/sdk";
+import { knowledgeBase } from "./knowledgeBase";
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -20,9 +21,18 @@ interface DiagnosticResult {
 
 export async function analyzeSpectrogram(
   spectrogramImageBase64: string,
-  peakFrequencies: Array<{ frequency: number; magnitude: number }>
+  peakFrequencies: Array<{ frequency: number; magnitude: number }>,
+  machineType?: string
 ): Promise<DiagnosticResult> {
-  const systemPrompt = `You are an expert Mechanical Forensic Engineer specializing in Acoustic Emission (AE) analysis.
+  // Check knowledge base for similar cases
+  const similarCases = knowledgeBase.findSimilarCases(peakFrequencies, machineType);
+  const kbContext = similarCases.length > 0
+    ? `\n\nPrevious Similar Cases:\n${similarCases.map(c => 
+        `- ${c.faultType} on ${c.machineType}: ${c.resolution} (Confirmed: ${c.userConfirmation})`
+      ).join('\n')}`
+    : '';
+
+  const systemPrompt = `You are an expert Mechanical Forensic Engineer specializing in Acoustic Emission (AE) analysis.${kbContext}
 
 Step 1: Frequency Identification
 - Identify the 'Base Frequency' (healthy motor hum)
