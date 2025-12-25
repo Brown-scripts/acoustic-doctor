@@ -61,7 +61,7 @@ function VisualizerBar({ index, isRecording, height }: { index: number; isRecord
       }}
       animate={{
         height: `${height}%`,
-        opacity: isRecording ? 1 : 0.3,
+        backgroundColor: isRecording ? '#00c2c2' : '#71717a',
       }}
       transition={{
         duration: 0.1,

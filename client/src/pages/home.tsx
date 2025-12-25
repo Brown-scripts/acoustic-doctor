@@ -146,11 +146,14 @@ export default function Home() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-2"
+            className="mt-2 space-y-1"
           >
             <Badge variant="secondary" className="bg-accent/20 text-accent border-accent/50">
-              🔗 Handover: {handoverContext.machineId}
+              🔗 Handover-Triggered Scan
             </Badge>
+            <p className="text-xs text-muted-foreground">
+              Target: {handoverContext.machineId}
+            </p>
           </motion.div>
         )}
       </div>
