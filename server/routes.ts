@@ -73,6 +73,19 @@ export async function registerRoutes(
     }
   });
 
+  // Shift handover processing
+  app.post("/api/process-handover", async (req, res) => {
+    try {
+      const { transcript, machineContext } = req.body;
+      const { processShiftHandover } = await import("./handover");
+      const report = await processShiftHandover(transcript, machineContext);
+      res.json(report);
+    } catch (error) {
+      console.error("Handover processing error:", error);
+      res.status(500).json({ error: "Failed to process handover" });
+    }
+  });
+
   // use storage to perform CRUD operations on the storage interface
   // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
 

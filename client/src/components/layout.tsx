@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Activity, Mic, History, Menu, Settings } from "lucide-react";
+import { Activity, Mic, History, Menu, Settings, ClipboardList } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 
@@ -40,6 +40,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <History className="h-4 w-4" /> Scan History
                   </Button>
                 </Link>
+                <Link href="/shift-handover">
+                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
+                    <ClipboardList className="h-4 w-4" /> Handover
+                  </Button>
+                </Link>
                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech" disabled>
                     <Settings className="h-4 w-4" /> Calibration
                   </Button>
@@ -58,6 +63,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <nav className="glass-panel sticky bottom-4 mx-4 mb-4 rounded-2xl flex items-center justify-around p-2 md:hidden">
         <NavItem href="/" icon={Mic} label="Scan" active={location === "/"} />
         <NavItem href="/history" icon={History} label="History" active={location === "/history"} />
+        <NavItem href="/shift-handover" icon={ClipboardList} label="Handover" active={location === "/shift-handover"} />
       </nav>
     </div>
   );
