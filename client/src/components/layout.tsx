@@ -1,0 +1,75 @@
+import { Link, useLocation } from "wouter";
+import { Activity, Mic, History, Menu, Settings } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
+      {/* Decorative Grid Background */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+      <div className="scan-line" />
+
+      {/* Header */}
+      <header className="sticky top-0 z-50 glass-panel border-b-0 border-b-white/5 px-4 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Activity className="h-6 w-6 text-primary animate-pulse" />
+          <span className="font-tech font-bold text-lg tracking-tight">
+            ACOUSTIC<span className="text-primary">DOCTOR</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+           <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary hover:bg-transparent">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="bg-card border-l-border text-foreground">
+              <div className="flex flex-col gap-4 mt-8">
+                <Link href="/">
+                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
+                    <Mic className="h-4 w-4" /> Diagnosis
+                  </Button>
+                </Link>
+                <Link href="/history">
+                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
+                    <History className="h-4 w-4" /> Scan History
+                  </Button>
+                </Link>
+                 <Button variant="ghost" className="w-full justify-start gap-2 font-tech" disabled>
+                    <Settings className="h-4 w-4" /> Calibration
+                  </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col relative z-10 p-4 max-w-md mx-auto w-full">
+        {children}
+      </main>
+
+      {/* Bottom Nav (Mobile) */}
+      <nav className="glass-panel sticky bottom-4 mx-4 mb-4 rounded-2xl flex items-center justify-around p-2 md:hidden">
+        <NavItem href="/" icon={Mic} label="Scan" active={location === "/"} />
+        <NavItem href="/history" icon={History} label="History" active={location === "/history"} />
+      </nav>
+    </div>
+  );
+}
+
+function NavItem({ href, icon: Icon, label, active }: any) {
+  return (
+    <Link href={href}>
+      <button className={`flex flex-col items-center justify-center p-2 rounded-xl transition-all ${active ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground'}`}>
+        <Icon className="h-5 w-5" />
+        <span className="text-[10px] font-tech mt-1 uppercase tracking-wider">{label}</span>
+      </button>
+    </Link>
+  );
+}
