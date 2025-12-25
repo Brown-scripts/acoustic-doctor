@@ -83,14 +83,21 @@ export default function Analysis() {
       const canvas = canvasRef.current;
       const imageBase64 = canvas.toDataURL('image/png').split(',')[1];
 
-      // Call AI analysis
+      // Get handover context if available
+      const handoverAnalysisContext = sessionStorage.getItem('handoverAnalysisContext');
+      const contextData = handoverAnalysisContext ? JSON.parse(handoverAnalysisContext) : null;
+
+      // Call AI analysis with handover context
       fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           spectrogramImage: imageBase64,
           peakFrequencies: spectrogramData.peakFrequencies,
-          machineType: preset?.type || 'generic'
+          machineType: preset?.type || 'generic',
+          handoverContext: contextData ? 
+            `Machine: ${contextData.machineId}\nShift Notes: ${contextData.shiftNotes}\nConcern: ${contextData.acousticConcern}` 
+            : undefined
         })
       })
       .then(res => res.json())

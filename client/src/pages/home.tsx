@@ -97,13 +97,16 @@ export default function Home() {
           timeSlices: spectrogramData.timeSlices
         }));
         sessionStorage.setItem('machinePreset', JSON.stringify(preset));
-        sessionStorage.setItem('machineName', machineName || preset?.name || 'Unknown Machine');
+        sessionStorage.setItem('machineName', machineName || handoverContext?.machineId || preset?.name || 'Unknown Machine');
 
-        // Also store handover context for the analysis page
+        // Store handover context for AI analysis
         if (handoverContext) {
-          sessionStorage.setItem('handoverContext', JSON.stringify({
-            ...handoverContext,
-            spectrogramGenerated: true // Flag to indicate spectrogram was generated from handover
+          sessionStorage.setItem('handoverAnalysisContext', JSON.stringify({
+            machineId: handoverContext.machineId,
+            shiftNotes: handoverContext.handoverReport?.technicalTranslation || '',
+            acousticConcern: handoverContext.handoverReport?.entities?.acousticFlags?.find(
+              (f: any) => f.machineId === handoverContext.machineId
+            )?.concern || ''
           }));
         }
       }
