@@ -64,6 +64,26 @@ export class AudioProcessor {
     return this.analyser?.fftSize || 0;
   }
 
+  // Enhanced analysis methods
+  getDominantFrequency(): number {
+    if (!this.frequencyData) return 0;
+    let maxMagnitude = 0;
+    let maxIndex = 0;
+    for (let i = 0; i < this.frequencyData.length; i++) {
+      if (this.frequencyData[i] > maxMagnitude) {
+        maxMagnitude = this.frequencyData[i];
+        maxIndex = i;
+      }
+    }
+    return (maxIndex / this.frequencyData.length) * (this.sampleRate / 2);
+  }
+
+  getFrequencyMagnitude(frequency: number): number {
+    if (!this.frequencyData) return 0;
+    const index = Math.floor((frequency / (this.sampleRate / 2)) * this.frequencyData.length);
+    return this.frequencyData[index] || 0;
+  }
+
   async stop(): Promise<void> {
     if (this.microphone) {
       this.microphone.disconnect();

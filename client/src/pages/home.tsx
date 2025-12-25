@@ -4,10 +4,13 @@ import { useLocation } from "wouter";
 import { AudioVisualizer } from "@/components/audio-visualizer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mic, Square, Loader2 } from "lucide-react";
+import { Mic, Square, Loader2, Settings } from "lucide-react";
 import { AudioProcessor } from "@/lib/audioProcessor";
 import { SpectrogramGenerator } from "@/lib/spectrogramGenerator";
+import { MACHINE_PRESETS, MachinePreset } from "@/lib/diagnosticEngine";
 
 export default function Home() {
   const [isRecording, setIsRecording] = useState(false);
@@ -16,6 +19,8 @@ export default function Home() {
   const [timer, setTimer] = useState(0);
   const [frequencyData, setFrequencyData] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [selectedPreset, setSelectedPreset] = useState<string>('generic');
+  const [machineName, setMachineName] = useState<string>('');
   
   const audioProcessorRef = useRef<AudioProcessor | null>(null);
   const spectrogramRef = useRef<SpectrogramGenerator | null>(null);
@@ -72,6 +77,7 @@ export default function Home() {
         );
         
         // Store in sessionStorage for analysis page
+        const preset = MACHINE_PRESETS.find(p => p.id === selectedPreset);
         sessionStorage.setItem('spectrogramData', JSON.stringify({
           width: spectrogramData.imageData.width,
           height: spectrogramData.imageData.height,
@@ -80,6 +86,8 @@ export default function Home() {
           maxFrequency: spectrogramData.maxFrequency,
           timeSlices: spectrogramData.timeSlices
         }));
+        sessionStorage.setItem('machinePreset', JSON.stringify(preset));
+        sessionStorage.setItem('machineName', machineName || preset?.name || 'Unknown Machine');
       }
       
       // Clean up audio
@@ -173,6 +181,35 @@ export default function Home() {
       </div>
 
       <div className="w-full max-w-sm space-y-4">
+        {!isRecording && (
+          <Card className="glass-panel p-4 bg-black/40">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-tech text-muted-foreground uppercase">
+                <Settings className="h-3 w-3" />
+                Machine Configuration
+              </div>
+              <Select value={selectedPreset} onValueChange={setSelectedPreset}>
+                <SelectTrigger className="w-full bg-card/60 border-white/10">
+                  <SelectValue placeholder="Select machine type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {MACHINE_PRESETS.map(preset => (
+                    <SelectItem key={preset.id} value={preset.id}>
+                      {preset.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                placeholder="Machine name or ID (optional)"
+                value={machineName}
+                onChange={(e) => setMachineName(e.target.value)}
+                className="bg-card/60 border-white/10"
+              />
+            </div>
+          </Card>
+        )}
+        
         {error && (
           <Card className="glass-panel p-4 border-l-4 border-l-red-500 bg-red-950/40">
             <p className="text-sm text-red-400">{error}</p>
