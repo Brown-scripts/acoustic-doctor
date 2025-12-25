@@ -7,6 +7,7 @@ import Home from "@/pages/home";
 import Analysis from "@/pages/analysis";
 import History from "@/pages/history";
 import ShiftHandover from "@/pages/shift-handover";
+import Studio from "@/pages/studio";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -17,6 +18,7 @@ function Router() {
         <Route path="/analysis" component={Analysis} />
         <Route path="/history" component={History} />
         <Route path="/shift-handover" component={ShiftHandover} />
+        <Route path="/studio" component={Studio} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

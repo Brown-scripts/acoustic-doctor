@@ -1,0 +1,32 @@
+
+# Acoustic Doctor - AI-Powered Machinery Diagnostics
+
+## Overview
+Acoustic Doctor uses Claude AI vision analysis to diagnose machinery faults from spectrogram patterns, combined with shift handover voice memos for comprehensive maintenance insights.
+
+## Core Features
+- Real-time acoustic analysis via smartphone microphone
+- AI-powered spectrogram interpretation
+- Shift handover voice transcription with entity extraction
+- Machine learning knowledge base that improves with feedback
+- Multi-tenant SaaS with credit-based usage metering
+
+## Supported Machine Types
+- CNC Mills (Haas VF2, Mazak, DMG Mori)
+- Lathes (Okuma, Doosan)
+- Grinders (Surface, Cylindrical)
+- Generic machinery with custom presets
+
+## Technical Stack
+- Frontend: React + TypeScript + Vite
+- Backend: Express + PostgreSQL + Drizzle ORM
+- AI: Anthropic Claude Sonnet 4.0 (Vision API)
+- Audio: Web Audio API + FFT Spectrogram Generation
+
+## API Endpoints
+- POST /api/analyze - AI diagnostic analysis (10 credits)
+- POST /api/process-handover - Voice memo processing (3 credits)
+- POST /api/refine-diagnosis - Socratic questioning (5 credits)
+
+## Documentation
+For integration guides, visit our API documentation at /docs

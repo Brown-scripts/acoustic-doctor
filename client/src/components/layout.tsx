@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Activity, Mic, History, Menu, Settings, ClipboardList } from "lucide-react";
+import { Activity, Mic, History, Menu, Settings, ClipboardList, Wand2 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 
@@ -43,6 +43,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Link href="/shift-handover">
                   <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
                     <ClipboardList className="h-4 w-4" /> Handover
+                  </Button>
+                </Link>
+                <Link href="/studio">
+                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
+                    <Wand2 className="h-4 w-4" /> Social Studio
                   </Button>
                 </Link>
                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech" disabled>
