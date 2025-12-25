@@ -11,20 +11,57 @@ export async function registerRoutes(
   // put application routes here
   // prefix all routes with /api
 
-  // AI Analysis endpoint
+  // AI Analysis endpoint (with credit metering)
   app.post("/api/analyze", async (req, res) => {
     try {
-      const { spectrogramImage, peakFrequencies, machineType, handoverContext } = req.body;
+      const { spectrogramImage, peakFrequencies, machineType, handoverContext, projectId } = req.body;
+      
+      // Check credits
+      const { CreditManager } = await import("./creditManager");
+      const creditCheck = await CreditManager.checkAndConsumeCredits(projectId || "default", "analyze");
+      
+      if (!creditCheck.allowed) {
+        return res.status(402).json({ 
+          error: creditCheck.error,
+          remaining: creditCheck.remaining 
+        });
+      }
+
       const result = await analyzeSpectrogram(
         spectrogramImage, 
         peakFrequencies, 
         machineType,
         handoverContext
       );
-      res.json(result);
+      
+      res.json({ ...result, creditsRemaining: creditCheck.remaining });
     } catch (error) {
       console.error("Analysis error:", error);
       res.status(500).json({ error: "Analysis failed" });
+    }
+  });
+
+  // Get remaining credits
+  app.get("/api/credits/:projectId", async (req, res) => {
+    try {
+      const { CreditManager } = await import("./creditManager");
+      const remaining = await CreditManager.getRemainingCredits(req.params.projectId);
+      const [project] = await db.select().from(projects).where(eq(projects.id, req.params.projectId)).limit(1);
+      res.json({ used: project?.creditsUsed || 0, limit: project?.monthlyCreditsLimit || 100 });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get credits" });
+    }
+  });
+
+  // AppSumo webhook
+  app.post("/api/webhooks/appsumo", async (req, res) => {
+    try {
+      const { handleAppSumoWebhook } = await import("./appsumoWebhook");
+      const result = await handleAppSumoWebhook(req.body);
+      res.json(result);
+    } catch (error) {
+      console.error("AppSumo webhook error:", error);
+      res.status(500).json({ error: "Webhook processing failed" });
     }
   });
 
