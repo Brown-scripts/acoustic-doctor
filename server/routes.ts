@@ -89,6 +89,54 @@ export async function registerRoutes(
     }
   });
 
+  // PayPal payment routes
+  app.get("/api/payment/plans", async (req, res) => {
+    try {
+      const { PAYMENT_PLANS } = await import("./paypal");
+      res.json({ plans: PAYMENT_PLANS });
+    } catch (error) {
+      console.error("Get plans error:", error);
+      res.status(500).json({ error: "Failed to fetch plans" });
+    }
+  });
+
+  app.post("/api/payment/create-order", async (req, res) => {
+    try {
+      const { planId, userId } = req.body;
+      const { createPayPalOrder } = await import("./paypal");
+      const order = await createPayPalOrder(planId, userId);
+      res.json({ orderId: order.id });
+    } catch (error) {
+      console.error("Create order error:", error);
+      res.status(500).json({ error: "Failed to create order" });
+    }
+  });
+
+  app.post("/api/payment/capture-order", async (req, res) => {
+    try {
+      const { orderId } = req.body;
+      const { capturePayPalOrder } = await import("./paypal");
+      const { CreditManager } = await import("./creditManager");
+      
+      const capture = await capturePayPalOrder(orderId);
+      
+      // Extract custom data
+      const customId = capture.purchase_units[0].payments.captures[0].custom_id;
+      const { userId, planId } = JSON.parse(customId);
+      const { PAYMENT_PLANS } = await import("./paypal");
+      const plan = PAYMENT_PLANS.find(p => p.id === planId);
+      
+      if (plan) {
+        await CreditManager.addCredits(userId, plan.credits);
+      }
+      
+      res.json({ success: true, capture });
+    } catch (error) {
+      console.error("Capture order error:", error);
+      res.status(500).json({ error: "Failed to capture order" });
+    }
+  });
+
   // Refined diagnosis endpoint
   app.post("/api/refine-diagnosis", async (req, res) => {
     try {

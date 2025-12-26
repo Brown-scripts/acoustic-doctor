@@ -1,11 +1,14 @@
 import { Link, useLocation } from "wouter";
-import { Activity, Mic, History, Menu, Settings, ClipboardList, Wand2 } from "lucide-react";
+import { Activity, Mic, History, Menu, Settings, ClipboardList, Wand2, LogOut, User } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { CreditMeter } from "@/components/credit-meter";
+import { useAuth } from "@/contexts/auth-context";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { user, signOut } = useAuth();
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
@@ -24,6 +27,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         <div className="flex items-center gap-2">
           <CreditMeter projectId="default" />
+          {user && (
+            <div className="flex items-center gap-2">
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={user.photoURL || undefined} />
+                <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            </div>
+          )}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary hover:bg-transparent">
@@ -57,6 +68,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <Settings className="h-4 w-4" /> Admin Dashboard
                   </Button>
                 </Link>
+                {user && (
+                  <>
+                    <div className="border-t border-white/10 my-2" />
+                    <Button 
+                      variant="ghost" 
+                      className="w-full justify-start gap-2 font-tech text-red-400 hover:text-red-300"
+                      onClick={signOut}
+                    >
+                      <LogOut className="h-4 w-4" /> Sign Out
+                    </Button>
+                  </>
+                )}
               </div>
             </SheetContent>
           </Sheet>
