@@ -11,6 +11,8 @@ import { Mic, Square, Loader2, Settings } from "lucide-react";
 import { AudioProcessor } from "@/lib/audioProcessor";
 import { SpectrogramGenerator } from "@/lib/spectrogramGenerator";
 import { MACHINE_PRESETS, MachinePreset } from "@/lib/diagnosticEngine";
+import { useToast } from "@/components/ui/use-toast";
+import { offlineManager } from "@/lib/offlineManager"; // Assuming you have this
 
 export default function Home() {
   const [isRecording, setIsRecording] = useState(false);
@@ -22,10 +24,12 @@ export default function Home() {
   const [selectedPreset, setSelectedPreset] = useState<string>('generic');
   const [machineName, setMachineName] = useState<string>('');
   const [handoverContext, setHandoverContext] = useState<any>(null); // For handover context
+  const [isOnline, setIsOnline] = useState(navigator.onLine); // Track online status
 
   const audioProcessorRef = useRef<AudioProcessor | null>(null);
   const spectrogramRef = useRef<SpectrogramGenerator | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const { toast } = useToast();
 
   // Get handover context from sessionStorage if available
   useEffect(() => {
@@ -74,6 +78,27 @@ export default function Home() {
     };
   }, [isRecording]);
 
+  // Listen for online/offline events
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      // Attempt to sync data when connection is restored
+      offlineManager.syncScans();
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+
   const handleToggleRecord = async () => {
     if (isRecording) {
       // Stop recording and start analyzing
@@ -82,22 +107,21 @@ export default function Home() {
 
       // Generate spectrogram
       if (spectrogramRef.current && audioProcessorRef.current) {
-        const spectrogramData = spectrogramRef.current.generate(
-          audioProcessorRef.current.getSampleRate()
-        );
-
-        // Store in sessionStorage for analysis page
-        const preset = MACHINE_PRESETS.find(p => p.id === selectedPreset);
-        sessionStorage.setItem('spectrogramData', JSON.stringify({
-          width: spectrogramData.imageData.width,
-          height: spectrogramData.imageData.height,
-          data: Array.from(spectrogramData.imageData.data),
+        const spectrogramData = spectrogramRef.current.getImageData();
+        const scanData = {
+          width: spectrogramData.width,
+          height: spectrogramData.height,
+          data: Array.from(spectrogramData.data),
           peakFrequencies: spectrogramData.peakFrequencies,
           maxFrequency: spectrogramData.maxFrequency,
           timeSlices: spectrogramData.timeSlices
-        }));
+        };
+
+        sessionStorage.setItem('spectrogramData', JSON.stringify(scanData));
+        const preset = MACHINE_PRESETS.find(p => p.id === selectedPreset);
         sessionStorage.setItem('machinePreset', JSON.stringify(preset));
-        sessionStorage.setItem('machineName', machineName || handoverContext?.machineId || preset?.name || 'Unknown Machine');
+        const machineNameValue = machineName || handoverContext?.machineId || preset?.name || 'Unknown Machine';
+        sessionStorage.setItem('machineName', machineNameValue);
 
         // Store handover context for AI analysis
         if (handoverContext) {
@@ -108,6 +132,19 @@ export default function Home() {
               (f: any) => f.machineId === handoverContext.machineId
             )?.concern || ''
           }));
+        }
+
+        // If offline, save to IndexedDB
+        if (!isOnline) {
+          await offlineManager.saveScanOffline({
+            timestamp: Date.now(),
+            machineName: machineNameValue,
+            spectrogramData: scanData,
+          });
+          toast({
+            title: "Saved Offline",
+            description: "Scan saved locally. Will sync when online.",
+          });
         }
       }
 
@@ -145,6 +182,11 @@ export default function Home() {
         <p className="text-muted-foreground text-sm font-tech uppercase tracking-widest">
           Listening for Anomalies
         </p>
+        {!isOnline && (
+          <Badge variant="destructive" className="animate-pulse">
+            📡 Offline Mode
+          </Badge>
+        )}
         {handoverContext && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
