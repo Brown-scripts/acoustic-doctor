@@ -11,7 +11,7 @@ import { Mic, Square, Loader2, Settings } from "lucide-react";
 import { AudioProcessor } from "@/lib/audioProcessor";
 import { SpectrogramGenerator } from "@/lib/spectrogramGenerator";
 import { MACHINE_PRESETS, MachinePreset } from "@/lib/diagnosticEngine";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { offlineManager } from "@/lib/offlineManager"; // Assuming you have this
 
 export default function Home() {
