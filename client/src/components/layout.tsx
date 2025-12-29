@@ -5,10 +5,38 @@ import { Button } from "@/components/ui/button";
 import { CreditMeter } from "@/components/credit-meter";
 import { useAuth } from "@/contexts/auth-context";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { useState, useEffect } from "react";
+import { offlineManager } from "@/lib/offlineManager";
+import { Wifi, WifiOff } from "lucide-react";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { user, signOut } = useAuth();
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [pendingScans, setPendingScans] = useState(0);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    // Check pending scans
+    const checkPending = async () => {
+      const pending = await offlineManager.getPendingScans();
+      setPendingScans(pending.length);
+    };
+    checkPending();
+    const interval = setInterval(checkPending, 10000);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      clearInterval(interval);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
@@ -25,7 +53,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4">
+          {!isOnline && (
+            <Badge variant="outline" className="bg-secondary/20 text-secondary border-secondary/50 gap-2">
+              <WifiOff className="h-3 w-3" />
+              Offline Mode
+              {pendingScans > 0 && ` (${pendingScans} pending)`}
+            </Badge>
+          )}
+          {isOnline && pendingScans > 0 && (
+            <Badge variant="outline" className="bg-primary/20 text-primary border-primary/50 gap-2">
+              <Wifi className="h-3 w-3 animate-pulse" />
+              Syncing...
+            </Badge>
+          )}
           <CreditMeter projectId="default" />
           {user && (
             <div className="flex items-center gap-2">
@@ -68,6 +109,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <Wand2 className="h-4 w-4" /> Social Studio
                   </Button>
                 </Link>
+                <Link href="/ghost-operator">
+                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
+                    <Activity className="h-5 w-5" />
+                    Ghost Operator
+                  </Button>
+                </Link>
                 <Link href="/admin">
                   <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
                     <Settings className="h-4 w-4" /> Admin Dashboard
@@ -76,8 +123,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {user && (
                   <>
                     <div className="border-t border-white/10 my-2" />
-                    <Button 
-                      variant="ghost" 
+                    <Button
+                      variant="ghost"
                       className="w-full justify-start gap-2 font-tech text-red-400 hover:text-red-300"
                       onClick={signOut}
                     >
