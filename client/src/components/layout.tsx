@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Activity, Mic, History, Menu, Settings, ClipboardList, Wand2, LogOut, User } from "lucide-react";
+import { Activity, Mic, History, Menu, Settings, ClipboardList, Wand2, LogOut, User, Microscope } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { CreditMeter } from "@/components/credit-meter";
@@ -56,6 +56,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Link href="/shift-handover">
                   <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
                     <ClipboardList className="h-4 w-4" /> Handover
+                  </Button>
+                </Link>
+                <Link href="/material-whisperer">
+                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
+                    <Microscope className="h-4 w-4" /> Material ID
                   </Button>
                 </Link>
                 <Link href="/studio">

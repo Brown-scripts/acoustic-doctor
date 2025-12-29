@@ -12,6 +12,7 @@ import Studio from "@/pages/studio";
 import AdminDashboard from "@/pages/admin";
 import Login from "@/pages/login";
 import Pricing from "@/pages/pricing";
+import MaterialWhisperer from "@/pages/material-whisperer";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -26,6 +27,7 @@ function Router() {
         <Route path="/shift-handover" component={ShiftHandover} />
         <Route path="/studio" component={Studio} />
         <Route path="/admin" component={AdminDashboard} />
+        <Route path="/material-whisperer" component={MaterialWhisperer} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

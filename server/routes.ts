@@ -200,6 +200,19 @@ export async function registerRoutes(
     }
   });
 
+  // Material Whisperer - Alloy identification
+  app.post("/api/analyze-material", async (req, res) => {
+    try {
+      const { image } = req.body;
+      const { analyzeMaterial } = await import("./materialAnalysis");
+      const analysis = await analyzeMaterial(image);
+      res.json(analysis);
+    } catch (error) {
+      console.error("Material analysis error:", error);
+      res.status(500).json({ error: "Failed to analyze material" });
+    }
+  });
+
   // Admin stats endpoint
   app.get("/api/admin/stats", async (req, res) => {
     try {
