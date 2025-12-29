@@ -14,6 +14,7 @@ import Login from "@/pages/login";
 import Pricing from "@/pages/pricing";
 import MaterialWhisperer from "@/pages/material-whisperer";
 import GhostOperator from "@/pages/ghost-operator";
+import ToolLifeBetting from "@/pages/tool-life-betting";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,6 +31,7 @@ function Router() {
         <Route path="/admin" component={AdminDashboard} />
         <Route path="/material-whisperer" component={MaterialWhisperer} />
         <Route path="/ghost-operator" component={GhostOperator} />
+        <Route path="/tool-life-betting" component={ToolLifeBetting} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

@@ -115,6 +115,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     Ghost Operator
                   </Button>
                 </Link>
+                <Link href="/tool-life-betting">
+                  <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
+                    <Wand2 className="h-4 w-4" /> Tool-Life Betting
+                  </Button>
+                </Link>
                 <Link href="/admin">
                   <Button variant="ghost" className="w-full justify-start gap-2 font-tech">
                     <Settings className="h-4 w-4" /> Admin Dashboard
