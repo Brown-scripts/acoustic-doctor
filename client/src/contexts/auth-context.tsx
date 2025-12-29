@@ -1,13 +1,12 @@
-
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { 
-  User,
-  signInWithPopup,
-  signOut as firebaseSignOut,
-  GoogleAuthProvider,
-  onAuthStateChanged
-} from 'firebase/auth';
-import { auth } from '@/config/firebase';
+
+// Mock User type
+export interface User {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+}
 
 interface AuthContextType {
   user: User | null;
@@ -20,24 +19,21 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // No loading delay for mock
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-
-    return unsubscribe;
-  }, []);
-
+  // Mock sign in
   const signInWithGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    await signInWithPopup(auth, provider);
+    setUser({
+      uid: 'mock-user-123',
+      email: 'demo@example.com',
+      displayName: 'Demo User',
+      photoURL: 'https://github.com/shadcn.png'
+    });
   };
 
+  // Mock sign out
   const signOut = async () => {
-    await firebaseSignOut(auth);
+    setUser(null);
   };
 
   return (
