@@ -1,37 +1,43 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type Scan, type InsertScan } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createScan(scan: InsertScan): Promise<Scan>;
+  getScan(id: string): Promise<Scan | undefined>;
+  getAllScans(): Promise<Scan[]>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private scans: Map<string, Scan>;
 
   constructor() {
-    this.users = new Map();
+    this.scans = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createScan(insertScan: InsertScan): Promise<Scan> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const scan: Scan = {
+      id,
+      machineName: insertScan.machineName,
+      audioData: insertScan.audioData ?? null,
+      healthScore: insertScan.healthScore,
+      status: insertScan.status,
+      primaryIssue: insertScan.primaryIssue ?? null,
+      details: insertScan.details ?? null,
+      createdAt: new Date(),
+    };
+    this.scans.set(id, scan);
+    return scan;
+  }
+
+  async getScan(id: string): Promise<Scan | undefined> {
+    return this.scans.get(id);
+  }
+
+  async getAllScans(): Promise<Scan[]> {
+    return Array.from(this.scans.values()).sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+    );
   }
 }
 
