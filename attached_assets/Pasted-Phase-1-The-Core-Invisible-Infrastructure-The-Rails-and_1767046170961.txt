@@ -1,0 +1,51 @@
+Phase 1: The Core & Invisible Infrastructure
+
+The "Rails" and "Foundation" must be invisible but unbreakable.
+
+Platform Identity: Single Sign-On (SSO) as the unified entry point.
+
+Performance Monitoring: Sentry integration for error tracking; real-time platform metrics (latency, API health).
+
+Privacy & Legal (The "Safety" Layer):
+
+Data Deletion Policy: Automated user-triggered data wiping at /account/delete.
+
+Legal Stack: Dynamic Privacy Policy, Terms of Service, and GDPR/CCPA compliance disclaimers.
+
+Support/Admin Access: Admin dashboard accessible only at /adminisshy with role-based access control (RBAC).
+
+Phase 2: The Expert Content Engine (SEO/GEO Optimization)
+
+Transitioning from a product to an "Expert Voice" in the space.
+
+The 150-Article Sprint:
+
+Competitive Gap Closure: Identify top 40-50 competitor articles; out-perform them on depth, E-E-A-T (Experience, Expertise, Authoritativeness, Trust), and internal linking.
+
+The Unanswered Question: 25 articles targeting "Search Gaps" (queries with no high-quality answers).
+
+Trend-Spotting: 25-50 articles based on emerging trends and discretionary "human voice" opinions.
+
+Optimization for AI (GEO):
+
+Semantic Triples: Use Schema.org markup to help LLMs (ChatGPT/Perplexity) cite our content.
+
+Conversational Logic: Content structured to answer "How to" and "What is" for voice and AI search.
+
+Rich Snippets: FAQ Schema implementation for every long-form post.
+
+Phase 3: The Social Multiplier (The "Carousel" Flywheel)
+
+Automating the conversion of static knowledge into viral assets.
+
+Blog-to-Carousel Pipeline: Automated extraction of key points from the 150 articles to create 5-10 slide carousels.
+
+Platform-Specific Adaptation:
+
+LinkedIn/FB: Parallel messaging (Expertise/Corporate).
+
+Instagram/TikTok: Hero messaging (Visual/Impact).
+
+Reel Script Generator: Automated 15-60s scripts with visual cues based on blog data.
+
+Graph API Integration: Direct publishing hooks for Facebook, Instagram, LinkedIn, and X (Twitter).
