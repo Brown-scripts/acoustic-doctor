@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import { injectBrandColors } from "./config/brand";
+import { initSentry } from "./config/sentry";
 
 // Initialize brand variables
 injectBrandColors();
+initSentry();
 
 // Register service worker for offline support
 if ('serviceWorker' in navigator) {
