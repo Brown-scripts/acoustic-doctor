@@ -1,22 +1,23 @@
 
 import * as Sentry from "@sentry/react";
 
+const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN;
+
 export function initSentry() {
-  if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN) {
+  if (SENTRY_DSN) {
     Sentry.init({
-      dsn: import.meta.env.VITE_SENTRY_DSN,
-      environment: import.meta.env.MODE,
+      dsn: SENTRY_DSN,
       integrations: [
-        new Sentry.BrowserTracing(),
-        new Sentry.Replay({
-          maskAllText: true,
-          blockAllMedia: true,
-        }),
+        Sentry.browserTracingIntegration(),
+        Sentry.replayIntegration(),
       ],
-      tracesSampleRate: 0.1,
+      tracesSampleRate: 1.0,
       replaysSessionSampleRate: 0.1,
       replaysOnErrorSampleRate: 1.0,
+      environment: import.meta.env.MODE,
     });
+  } else {
+    console.warn('Sentry DSN not configured');
   }
 }
 

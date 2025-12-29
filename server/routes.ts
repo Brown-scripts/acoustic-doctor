@@ -7,7 +7,7 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  
+
   // Create a new scan
   app.post("/api/scans", async (req, res) => {
     try {
@@ -45,25 +45,54 @@ export async function registerRoutes(
     }
   });
 
-  // Account deletion (GDPR/CCPA compliance)
+  // Delete user account and all data (GDPR/CCPA compliance)
   app.delete("/api/account/delete", async (req, res) => {
     try {
-      const { userId } = req.body;
+      const userId = req.headers.authorization?.replace('Bearer ', '');
       if (!userId) {
-        return res.status(400).json({ error: "User ID required" });
+        return res.status(401).json({ error: "Unauthorized" });
       }
 
-      // TODO: Implement full data deletion across Firebase, storage, etc.
-      // This is a placeholder - actual implementation depends on your data architecture
-      console.log(`Account deletion requested for user: ${userId}`);
-      
-      res.json({ 
-        success: true, 
-        message: "Account deletion initiated. All data will be removed within 30 days." 
-      });
+      // Delete all user data from storage
+      await storage.deleteUserData(userId);
+
+      // Note: Firebase Auth user deletion should be handled client-side
+      // or via Firebase Admin SDK
+
+      res.json({ success: true, message: "Account deleted successfully" });
     } catch (error) {
       console.error("Account deletion error:", error);
-      res.status(500).json({ error: "Failed to process deletion request" });
+      res.status(500).json({ error: "Failed to delete account" });
+    }
+  });
+
+  // Export user data (GDPR/CCPA compliance)
+  app.get("/api/account/export", async (req, res) => {
+    try {
+      const userId = req.headers.authorization?.replace('Bearer ', '');
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const userData = await storage.exportUserData(userId);
+
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', 'attachment; filename=user-data.json');
+      res.json(userData);
+    } catch (error) {
+      console.error("Data export error:", error);
+      res.status(500).json({ error: "Failed to export data" });
+    }
+  });
+
+  // Admin stats endpoint
+  app.get("/api/admin/stats", async (req, res) => {
+    try {
+      const stats = await storage.getAdminStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Admin stats error:", error);
+      res.status(500).json({ error: "Failed to get stats" });
     }
   });
 

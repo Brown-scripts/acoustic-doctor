@@ -15,8 +15,9 @@ import Pricing from "@/pages/pricing";
 import MaterialWhisperer from "@/pages/material-whisperer";
 import GhostOperator from "@/pages/ghost-operator";
 import ToolLifeBetting from "@/pages/tool-life-betting";
-import PrivacyPolicy from "@/pages/privacy-policy";
-import TermsOfService from "@/pages/terms-of-service";
+import Privacy from "@/pages/privacy";
+import Terms from "@/pages/terms";
+import AccountSettings from "@/pages/account";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -34,8 +35,9 @@ function Router() {
         <Route path="/material-whisperer" component={MaterialWhisperer} />
         <Route path="/ghost-operator" component={GhostOperator} />
         <Route path="/tool-life-betting" component={ToolLifeBetting} />
-        <Route path="/privacy-policy" component={PrivacyPolicy} />
-        <Route path="/terms-of-service" component={TermsOfService} />
+        <Route path="/privacy" component={Privacy} />
+        <Route path="/terms" component={Terms} />
+        <Route path="/account" component={AccountSettings} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

@@ -1,6 +1,14 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-// Mock User type
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { 
+  User as FirebaseUser,
+  signInWithPopup,
+  GoogleAuthProvider,
+  signOut as firebaseSignOut,
+  onAuthStateChanged
+} from 'firebase/auth';
+import { auth } from '@/config/firebase';
+
 export interface User {
   uid: string;
   email: string | null;
@@ -19,21 +27,43 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(false); // No loading delay for mock
+  const [loading, setLoading] = useState(true);
 
-  // Mock sign in
-  const signInWithGoogle = async () => {
-    setUser({
-      uid: 'mock-user-123',
-      email: 'demo@example.com',
-      displayName: 'Demo User',
-      photoURL: 'https://github.com/shadcn.png'
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        setUser({
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          displayName: firebaseUser.displayName,
+          photoURL: firebaseUser.photoURL
+        });
+      } else {
+        setUser(null);
+      }
+      setLoading(false);
     });
+
+    return () => unsubscribe();
+  }, []);
+
+  const signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      console.error('Sign in error:', error);
+      throw error;
+    }
   };
 
-  // Mock sign out
   const signOut = async () => {
-    setUser(null);
+    try {
+      await firebaseSignOut(auth);
+    } catch (error) {
+      console.error('Sign out error:', error);
+      throw error;
+    }
   };
 
   return (

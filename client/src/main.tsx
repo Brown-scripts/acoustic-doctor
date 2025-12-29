@@ -2,6 +2,10 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { initSentry } from "./lib/sentry";
+
+// Initialize error tracking
+initSentry();
 import { injectBrandColors } from "./config/brand";
 import { initSentry } from "./config/sentry";
 

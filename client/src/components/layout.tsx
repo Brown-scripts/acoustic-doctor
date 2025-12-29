@@ -56,6 +56,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <NavItem href="/" icon={Mic} label="Scan" active={location === "/"} />
         <NavItem href="/history" icon={History} label="History" active={location === "/history"} />
       </nav>
+
+      <footer className="border-t border-border/40 mt-auto">
+        <div className="container py-6">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
+            <div>© {new Date().getFullYear()} AcousticDoctor. All rights reserved.</div>
+            <div className="flex gap-4">
+              <a href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</a>
+              <a href="/terms" className="hover:text-primary transition-colors">Terms of Service</a>
+              <a href="/account" className="hover:text-primary transition-colors">Account Settings</a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
