@@ -147,7 +147,7 @@ export default function GhostOperator() {
               transition={{ delay: idx * 0.05 }}
             >
               <Card 
-                className={`glass-panel border-l-4 cursor-pointer hover:border-accent transition-colors ${
+                className={`glass-panel border-l-4 cursor-pointer hover:border-accent hover:scale-[1.02] transition-all ${
                   machine.status === 'critical' ? 'border-l-destructive' :
                   machine.status === 'warning' ? 'border-l-secondary' :
                   'border-l-primary'
@@ -198,6 +198,9 @@ export default function GhostOperator() {
                         {machine.healthScore}
                       </div>
                       <div className="text-xs text-muted-foreground font-tech">SCORE</div>
+                      <div className="text-xs text-accent mt-1 font-tech opacity-70 group-hover:opacity-100 transition-opacity">
+                        VIEW TWIN →
+                      </div>
                     </div>
                   </div>
                 </CardContent>
