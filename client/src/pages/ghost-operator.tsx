@@ -153,14 +153,8 @@ export default function GhostOperator() {
                   'border-l-primary'
                 }`}
                 onClick={() => {
-                  // Navigate to analysis for this machine
-                  const scan = JSON.parse(localStorage.getItem('acoustic_doctor_scans') || '[]')
-                    .find((s: any) => s.machineName === machine.name);
-                  if (scan) {
-                    sessionStorage.setItem('spectrogramData', JSON.stringify(scan.spectrogramData));
-                    sessionStorage.setItem('machineName', machine.name);
-                    setLocation('/analysis');
-                  }
+                  // Navigate to Machine Twin dashboard
+                  setLocation(`/machines/${encodeURIComponent(machine.name)}`);
                 }}
               >
                 <CardContent className="p-4">
